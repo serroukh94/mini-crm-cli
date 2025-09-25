@@ -1,0 +1,23 @@
+{
+  "contacts": [
+    {
+      "id": 1,
+      "nom": "Jean-Pierre Dupont",
+      "email": "jp.dupont@email.com",
+      "ID": 0,
+      "CreatedAt": "0001-01-01T00:00:00Z",
+      "UpdatedAt": "0001-01-01T00:00:00Z",
+      "DeletedAt": null
+    },
+    {
+      "id": 3,
+      "nom": "Alice Johnson",
+      "email": "alice.johnson@email.com",
+      "ID": 0,
+      "CreatedAt": "0001-01-01T00:00:00Z",
+      "UpdatedAt": "0001-01-01T00:00:00Z",
+      "DeletedAt": null
+    }
+  ],
+  "next_id": 4
+}

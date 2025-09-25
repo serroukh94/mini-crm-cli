@@ -1,0 +1,18 @@
+# Configuration du Mini-CRM CLI
+
+# Type de stockage : "gorm", "json", ou "memory"
+storage:
+  type: "json"
+  
+  # Configuration pour GORM/SQLite
+  gorm:
+    database_path: "mini-crm.db"
+  
+  # Configuration pour JSON
+  json:
+    file_path: "contacts.json"
+
+# Configuration générale de l'application
+app:
+  name: "Mini-CRM CLI"
+  version: "1.0.0"

@@ -1,53 +1,207 @@
-# 📱 Mini-CRM en Go
+# 📱 Mini-CRM CLI
 
-Bienvenue dans ton premier projet Go ! 🎉
+Un gestionnaire de contacts simple et efficace en ligne de commande, écrit en Go. Ce projet illustre les bonnes pratiques de développement Go, incluant une architecture en packages découplés, l'injection de dépendances via les interfaces, et une CLI professionnelle avec Cobra.
 
-Ce Mini-CRM (gestionnaire de contacts) te permet d'apprendre Go en créant une application pratique et interactive.
+## 🚀 Fonctionnalités
 
-## 🚀 Ce que tu peux faire
+- 📝 **Gestion complète des contacts (CRUD)** : Ajouter, Lister, Mettre à jour et Supprimer des contacts
+- �️ **Support de multiples backends de stockage** :
+  - **GORM/SQLite** : Une base de données SQL robuste contenue dans un simple fichier
+  - **JSON** : Une sauvegarde simple et lisible
+  - **Mémoire** : Un stockage éphémère pour les tests
+- ⚙️ **Configuration externe** : Le comportement de l'application peut être modifié sans recompiler
+- 🔧 **Interface en ligne de commande moderne** : Commandes et sous-commandes claires et standardisées
+- 🎯 **Architecture modulaire** : Code organisé en packages découplés avec interfaces
 
-- 📝 **Ajouter des contacts** avec leur nom et email
-- 📋 **Voir tous tes contacts** dans un joli tableau
-- ✏️ **Modifier** les infos d'un contact existant
-- 🗑️ **Supprimer** un contact (avec confirmation pour éviter les erreurs !)
-- ⚡ **Ajouter rapidement** un contact en ligne de commande
-- 🔄 **Menu interactif** qui reste ouvert jusqu'à ce que tu quittes
+## 🛠️ Installation et Configuration
 
-## 🛠️ Comment démarrer
+### Prérequis
+- Go 1.25.1 ou plus récent
 
-### Option 1 : Lancer directement
+### Installation
 ```bash
-go run main.go
-```
+# Cloner le projet
+git clone <votre-repo>
+cd mini-crm-cli
 
-### Option 2 : Compiler puis exécuter
-```bash
+# Installer les dépendances
+go mod tidy
+
 # Compiler l'application
-go build -o mini-crm.exe main.go
-
-# Lancer l'application
-.\mini-crm.exe
+go build -o mini-crm.exe
 ```
 
-### Option 3 : Ajouter un contact rapidement
+### Configuration
+
+L'application utilise un fichier `config.yaml` pour sa configuration :
+
+```yaml
+# Configuration du Mini-CRM CLI
+storage:
+  type: "json"  # "gorm", "json", ou "memory"
+  
+  gorm:
+    database_path: "mini-crm.db"
+  
+  json:
+    file_path: "contacts.json"
+
+app:
+  name: "Mini-CRM CLI"
+  version: "1.0.0"
+```
+
+## 📋 Utilisation
+
+### Commandes disponibles
+
 ```bash
-# Ajouter sans passer par le menu
-go run main.go -nom "Jean Dupont" -email "jean.dupont@email.com"
+# Afficher l'aide
+mini-crm --help
 
-# Ou avec l'exécutable
-.\mini-crm.exe -nom "Marie Martin" -email "marie.martin@email.com"
+# Ajouter un contact
+mini-crm add --nom "Jean Dupont" --email "jean.dupont@email.com"
+
+# Ajouter un contact en mode interactif
+mini-crm add
+
+# Lister tous les contacts
+mini-crm list
+
+# Mettre à jour un contact
+mini-crm update --id 1 --nom "Jean-Pierre Dupont" --email "jp.dupont@email.com"
+
+# Mettre à jour en mode interactif
+mini-crm update
+
+# Supprimer un contact
+mini-crm delete --id 1
+
+# Supprimer sans confirmation
+mini-crm delete --id 1 --force
+
+# Supprimer en mode interactif
+mini-crm delete
 ```
 
-## 🧪 Commandes pour tester toutes les fonctionnalités
+### Exemples d'utilisation
 
-### Test 1 : Ajouter des contacts via les flags
+#### Test complet avec différents backends de stockage
+
+**1. Stockage JSON (par défaut dans config.yaml)**
 ```bash
-.\mini-crm.exe -nom "Pierre Durand" -email "pierre.durand@email.com"
-.\mini-crm.exe -nom "Sophie Dubois" -email "sophie.dubois@email.com"
-.\mini-crm.exe -nom "Lucas Martin" -email "lucas.martin@email.com"
+# Ajouter des contacts
+mini-crm add --nom "Jean Dupont" --email "jean.dupont@email.com"
+mini-crm add --nom "Marie Martin" --email "marie.martin@email.com"
+mini-crm add --nom "Pierre Dubois" --email "pierre.dubois@email.com"
+
+# Lister les contacts
+mini-crm list
+
+# Mettre à jour un contact
+mini-crm update --id 1 --nom "Jean-Pierre Dupont" --email "jp.dupont@email.com"
+
+# Supprimer un contact
+mini-crm delete --id 2 --force
+
+# Vérifier le fichier JSON généré
+type contacts.json
 ```
 
-### Test 2 : Menu interactif complet (copie-colle cette commande)
+**2. Stockage en mémoire**
+```bash
+# Modifier config.yaml pour utiliser "memory"
+# Puis tester (les données ne persistent pas entre les exécutions)
+mini-crm add --nom "Test User" --email "test@example.com"
+mini-crm list
+```
+
+**3. Stockage GORM/SQLite**
+```bash
+# Modifier config.yaml pour utiliser "gorm"
+# Note : Nécessite CGO activé pour la compilation
+$env:CGO_ENABLED=1
+go build -o mini-crm.exe
+mini-crm add --nom "Database User" --email "db.user@example.com"
+mini-crm list
+```
+
+## 🏗️ Architecture
+
+Le projet suit une architecture modulaire avec séparation des responsabilités :
+
+```
+mini-crm-cli/
+├── main.go                 # Point d'entrée principal
+├── config.yaml            # Configuration de l'application
+├── cmd/                    # Commandes Cobra
+│   ├── root.go            # Commande racine
+│   ├── add.go             # Commande d'ajout
+│   ├── list.go            # Commande de listage
+│   ├── update.go          # Commande de mise à jour
+│   └── delete.go          # Commande de suppression
+├── models/                 # Modèles de données
+│   └── contact.go         # Structure Contact
+├── storage/                # Couche de persistance
+│   ├── interface.go       # Interface Storer
+│   ├── gorm_store.go      # Implémentation GORM/SQLite
+│   ├── json_store.go      # Implémentation JSON
+│   └── memory_store.go    # Implémentation mémoire
+└── config/                # Gestion de la configuration
+    └── config.go          # Chargement configuration Viper
+```
+
+### Patterns utilisés
+
+- **Interface Storer** : Abstraction permettant de changer de backend de stockage sans modifier la logique métier
+- **Injection de dépendances** : Les commandes reçoivent leur store via l'interface
+- **Configuration externe** : Utilisation de Viper pour la gestion de configuration
+- **CLI moderne** : Structure Cobra avec sous-commandes et flags
+
+## 🧪 Tests
+
+```bash
+# Test rapide de toutes les fonctionnalités
+mini-crm add --nom "Test 1" --email "test1@example.com"
+mini-crm add --nom "Test 2" --email "test2@example.com"
+mini-crm list
+mini-crm update --id 1 --nom "Test 1 Updated" --email "test1.updated@example.com"
+mini-crm delete --id 2 --force
+mini-crm list
+```
+
+## 🔧 Développement
+
+### Ajouter un nouveau backend de stockage
+
+1. Créer un nouveau fichier dans `storage/`
+2. Implémenter l'interface `Storer`
+3. Ajouter la logique de création dans la fonction de configuration
+4. Mettre à jour `config.yaml` avec les nouveaux paramètres
+
+### Ajouter une nouvelle commande
+
+1. Créer un nouveau fichier dans `cmd/`
+2. Définir la commande Cobra
+3. L'ajouter à `rootCmd` dans `init()`
+
+## 📝 Changelog
+
+### Version 1.0.0
+- ✅ CLI professionnelle avec Cobra
+- ✅ Configuration externe avec Viper
+- ✅ Support GORM/SQLite, JSON et mémoire
+- ✅ Architecture modulaire avec interfaces
+- ✅ Commandes CRUD complètes
+- ✅ Mode interactif et par flags
+
+## 🤝 Contribution
+
+Ce projet est un cas d'étude éducatif. Les contributions pour améliorer la structure, ajouter des tests ou de nouvelles fonctionnalités sont les bienvenues !
+
+## 📄 Licence
+
+Projet éducatif - Libre d'utilisation et de modification.
 ```bash
 "1`nJean Dupont`njean.dupont@email.com`n1`nMarie Martin`nmarie.martin@email.com`n2`n4`n1`nJean DUPONT`nj.dupont@entreprise.com`n3`n2`no`n2`n5" | .\mini-crm.exe
 ```
